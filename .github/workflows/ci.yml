@@ -24,10 +24,21 @@ jobs:
           tap_dir="$(brew --repository)/Library/Taps/gymynnym/homebrew-tap"
           mkdir -p "$(dirname "$tap_dir")"
           ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+          brew trust --formula gymynnym/tap/avash
           brew trust --cask gymynnym/tap/rorotify
-      - name: Check cask style
-        run: brew style --cask gymynnym/tap/rorotify
-      - name: Audit the cask
-        run: brew audit --cask --online gymynnym/tap/rorotify
-      - name: Verify the release archive
-        run: brew fetch --cask gymynnym/tap/rorotify
+      - name: Check formula and cask style
+        run: |
+          brew style --formula gymynnym/tap/avash
+          brew style --cask gymynnym/tap/rorotify
+      - name: Audit the formula and cask
+        run: |
+          brew audit --formula --online gymynnym/tap/avash
+          brew audit --cask --online gymynnym/tap/rorotify
+      - name: Verify release archives
+        run: |
+          brew fetch --formula --all-platforms gymynnym/tap/avash
+          brew fetch --cask gymynnym/tap/rorotify
+      - name: Install and test the formula
+        run: |
+          brew install --formula gymynnym/tap/avash
+          brew test gymynnym/tap/avash

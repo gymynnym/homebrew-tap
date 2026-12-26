@@ -1,4 +1,4 @@
-name: Update Cask
+name: Update Tap
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: update-cask
+  group: update-tap
   cancel-in-progress: false
 
 jobs:
@@ -30,11 +30,58 @@ jobs:
           tap_dir="$(brew --repository)/Library/Taps/gymynnym/homebrew-tap"
           mkdir -p "$(dirname "$tap_dir")"
           ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+          brew trust --formula gymynnym/tap/avash
           brew trust --cask gymynnym/tap/rorotify
-      - name: Update and verify the cask
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Configure git identity
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Update and verify the avash formula
+        run: |
+          set -euo pipefail
+          release="$(brew livecheck --formula --json gymynnym/tap/avash)"
+          outdated="$(jq -er '.[0].version.outdated | tostring' <<< "$release")"
+          if [[ "$outdated" != "true" ]]; then
+            exit 0
+          fi
+          version="$(jq -er '.[0].version.latest' <<< "$release")"
+          checksums_file="$(mktemp)"
+          trap 'rm -f "$checksums_file"' EXIT
+          curl -fsSL "https://github.com/gymynnym/avash/releases/download/v${version}/checksums.txt" -o "$checksums_file"
+          VERSION="$version" CHECKSUMS_FILE="$checksums_file" ruby -e '
+            version = ENV.fetch("VERSION")
+            checksums = {}
+            File.read(ENV.fetch("CHECKSUMS_FILE")).each_line do |line|
+              sha, file = line.strip.split(/\s+/, 2)
+              checksums[file] = sha if sha && file
+            end
+
+            targets = %w[darwin_arm64 darwin_amd64 linux_arm64 linux_amd64]
+            targets.each do |target|
+              asset = "avash_v#{version}_#{target}.tar.gz"
+              sha = checksums[asset]
+              abort("Missing or invalid checksum for #{asset}") unless sha&.match?(/\A[0-9a-f]{64}\z/)
+            end
+
+            path = "Formula/avash.rb"
+            updated = File.read(path)
+            targets.each do |target|
+              sha = checksums.fetch("avash_v#{version}_#{target}.tar.gz")
+              pattern = %r{(https://github\.com/gymynnym/avash/releases/download/)v[^/]+/avash_v[^_]+(_#{target}\.tar\.gz"\n\s+sha256 ")[0-9a-f]{64}(")}
+              abort("Failed to update #{target}") unless updated.sub!(pattern, "\\1v#{version}/avash_v#{version}\\2#{sha}\\3")
+            end
+
+            File.write(path, updated)
+          '
+          brew style --formula gymynnym/tap/avash
+          brew audit --formula --online gymynnym/tap/avash
+          brew fetch --formula --all-platforms gymynnym/tap/avash
+          git diff --exit-code -- Formula/avash.rb && exit 0
+          git add Formula/avash.rb
+          git commit -m "chore(avash): Update formula to $version"
+      - name: Update and verify the rorotify cask
+        run: |
+          set -euo pipefail
           release="$(brew livecheck --cask --json gymynnym/tap/rorotify)"
           outdated="$(jq -er '.[0].version.outdated | tostring' <<< "$release")"
           if [[ "$outdated" != "true" ]]; then
@@ -44,8 +91,13 @@ jobs:
           brew bump-cask-pr --write-only --version="$version" gymynnym/tap/rorotify
           brew fetch --cask gymynnym/tap/rorotify
           git diff --exit-code -- Casks/rorotify.rb && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Casks/rorotify.rb
           git commit -m "chore(rorotify): Update cask to $version"
-          git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin "HEAD:$GITHUB_REF_NAME"
+      - name: Push updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$(git status --porcelain)" && -n "$(git log --oneline "origin/$GITHUB_REF_NAME..HEAD")" ]]; then
+            git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin "HEAD:$GITHUB_REF_NAME"
+          fi
