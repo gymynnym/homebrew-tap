@@ -11,25 +11,25 @@ class Avash < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/gymynnym/avash/releases/download/v0.2.1/avash_v0.2.1_darwin_arm64.tar.gz"
-      sha256 "d983f7a37abc0a1fe873ced420bdf974e045c0bd3c97a7bb78394dfea2126696"
+      url "https://github.com/gymynnym/avash/releases/download/v0.2.2/avash_v0.2.2_darwin_arm64.tar.gz"
+      sha256 "bd9987556a1eb435e5f5f717ea5f65ad98fd2bb77c48d0260005e0a976eef252"
     end
 
     on_intel do
-      url "https://github.com/gymynnym/avash/releases/download/v0.2.1/avash_v0.2.1_darwin_amd64.tar.gz"
-      sha256 "012cec4cd44b29767e0782be147c4fa890edf68357633b0fb90a529af8f0bb5f"
+      url "https://github.com/gymynnym/avash/releases/download/v0.2.2/avash_v0.2.2_darwin_amd64.tar.gz"
+      sha256 "030ea8665e21806fdec230eeafbf0864860963a82c6f08d776b9c44700ba4a9e"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/gymynnym/avash/releases/download/v0.2.1/avash_v0.2.1_linux_arm64.tar.gz"
-      sha256 "6cd7977eb4ce67bd08d9456e10f68ce1cf59f2b5e48077d062a474885aae580c"
+      url "https://github.com/gymynnym/avash/releases/download/v0.2.2/avash_v0.2.2_linux_arm64.tar.gz"
+      sha256 "db14c257d51a91c2e3df4bc9c2a0442f5e552a683ff2e1ce6ba7ba56a5757ef0"
     end
 
     on_intel do
-      url "https://github.com/gymynnym/avash/releases/download/v0.2.1/avash_v0.2.1_linux_amd64.tar.gz"
-      sha256 "9c4680211566fce764c1d9379ccdcd036f95c43441ed4dffa26c00f6aa6f4d76"
+      url "https://github.com/gymynnym/avash/releases/download/v0.2.2/avash_v0.2.2_linux_amd64.tar.gz"
+      sha256 "ad899958b9d68101e309e6ce7cba6748b6c1b0fb2d6ad7f8a6d48ed6522cd97e"
     end
   end
 
