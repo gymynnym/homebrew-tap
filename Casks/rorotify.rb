@@ -1,6 +1,6 @@
 cask "rorotify" do
-  version "0.2.3"
-  sha256 "5465ebbcdc987b2171cb5265ed3e6c55083d21a5a2bed7ba1ce4c95e358b9fb9"
+  version "0.2.4"
+  sha256 "d814b6a96eeb21be0d1af5157e04cf1384d58a9b3bd2c4c5fc574319f9d09312"
 
   url "https://github.com/gymynnym/rorotify/releases/download/client-v#{version}/rorotify-client-v#{version}-macos-arm64.zip"
   name "Rorotify"
